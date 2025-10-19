@@ -1,0 +1,78 @@
+import random
+import time
+import os
+import platform
+import threading
+import tkinter as tk
+from tkinter import messagebox
+
+stop_alarm = False  # Global flag to stop the alarm
+
+def play_alarm():
+    global stop_alarm
+    stop_alarm = False
+    system = platform.system()
+    
+    start_time = time.time()
+    print("\n🔔 ALARM! 🔔")
+    
+    while time.time() - start_time < 30:  # Alarm lasts 30 seconds
+        if stop_alarm:
+            break
+        if system == "Windows":
+            try:
+                import winsound
+                winsound.Beep(1500, 500)  # Higher frequency for harsher alarm
+            except:
+                print("\a")
+        elif system == "Darwin":  # macOS
+            os.system('afplay /System/Library/Sounds/Basso.aiff')  # harsher sound
+        else:  # Linux
+            if os.system('command -v paplay >/dev/null') == 0:
+                os.system('paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga')
+            elif os.system('command -v aplay >/dev/null') == 0:
+                os.system('aplay /usr/share/sounds/alsa/Front_Center.wav')
+            else:
+                print("\a")
+        time.sleep(0.1)  # small pause to prevent freezing
+
+def stop_alarm_button():
+    global stop_alarm
+    stop_alarm = True
+
+def countdown(seconds):
+    while seconds:
+        mins, secs = divmod(seconds, 60)
+        timer_display = f"{mins:02d}:{secs:02d}"
+        print(f"\r⏳ Time left Until Call {timer_display}", end="")
+        time.sleep(1)
+        seconds -= 1
+    print("\r⏳ Time left Until Call 00:00")
+
+# Random selections
+random_number = random.randint(1, 10)
+random_minutes = random.randint(1, 10)
+total_seconds = random_minutes * 60
+
+print(f"⏱ Time until Next Call: {random_minutes} minute(s)")
+print("Call countdown Below")
+
+# Start countdown
+countdown(total_seconds)
+
+# When finished, show GUI with stop button and start alarm
+root = tk.Tk()
+root.title("CALL ALERT")
+root.geometry("300x150")
+
+label = tk.Label(root, text=f"🔔 Time’s up! Your Call number is: {random_number}", font=("Arial", 12))
+label.pack(pady=20)
+
+stop_button = tk.Button(root, text="Stop Alarm", font=("Arial", 12), command=stop_alarm_button, bg="red", fg="white")
+stop_button.pack(pady=10)
+
+# Run the alarm in a separate thread so GUI is responsive
+alarm_thread = threading.Thread(target=play_alarm)
+alarm_thread.start()
+
+root.mainloop()
